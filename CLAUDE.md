@@ -11,7 +11,7 @@ t1net-go is a Go library for querying Starsiege: Tribes (Tribes 1) game servers 
 - **Run all tests:** `go test -v ./...`
 - **Run tests with race detector:** `go test -race ./...`
 - **Run a single test:** `go test -v -run TestGameSpyQuery`
-- **Lint:** `golangci-lint run --verbose` (CI uses golangci-lint v2.2.1)
+- **Lint:** `golangci-lint run --verbose` (CI uses the latest golangci-lint v2; linters are set in `.golangci.yml`)
 - **Build:** `go build ./...`
 
 ## Architecture
@@ -39,4 +39,4 @@ The library uses package-level functions that return result structs. No mutable 
 - Tests use interface-based mocks (`dynamicMockConn`) instead of real UDP sockets, injected via the unexported `dialFunc` field on `QueryOptions`.
 - Licensed under Apache 2.0.
 - Licensed under Apache 2.0.
-- CI tests against Go 1.25 and 1.26 on macOS, Ubuntu, and Windows with race detector enabled.
+- CI tests against Go 1.27 on macOS, Ubuntu, and Windows with race detector enabled.

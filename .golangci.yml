@@ -1,0 +1,12 @@
+# golangci-lint configuration (v2 format). https://golangci-lint.run/usage/configuration/
+version: "2"
+
+linters:
+  # Enable linters explicitly instead of relying on golangci-lint's defaults.
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
