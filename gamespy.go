@@ -222,7 +222,7 @@ func GameSpyQuery(address string, opts *QueryOptions) (*GameResult, error) {
 			return nil, err
 		}
 		result.Players = append(result.Players, Player{
-			Ping:  ping8,
+			Ping:  uint16(ping8) * 4, // the protocol sends latency/4 in one byte
 			PL:    pl,
 			Team:  team,
 			Name:  playerName,

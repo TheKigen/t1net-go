@@ -28,9 +28,9 @@ import (
 
 // QueryOptions configures query behavior. Pass nil for defaults.
 type QueryOptions struct {
-	Timeout       time.Duration // default 5s if zero
-	MinPacketSize int           // default DefaultMinPacketSize (8) if zero
-	LocalAddress  string        // default "" (OS picks)
+	Timeout       time.Duration                          // default 5s if zero
+	MinPacketSize int                                    // default DefaultMinPacketSize (8) if zero
+	LocalAddress  string                                 // default "" (OS picks)
 	dialFunc      func(*net.UDPAddr) (packetConn, error) // for testing; nil uses default
 }
 
@@ -87,8 +87,8 @@ type Player struct {
 	Name  string
 	Team  uint8
 	Score string
-	Ping  uint8 // network latency as reported by the server, in raw protocol units
-	PL    uint8 // packet loss percentage
+	Ping  uint16 // player latency as reported by the server, in milliseconds
+	PL    uint8  // packet loss percentage
 }
 
 // parseScoreEntries performs best-effort parsing of native protocol score entries
@@ -156,8 +156,9 @@ func parseScoreEntries(result *GameResult) {
 				}
 			}
 			if pingCol >= 0 && pingCol < len(fields) {
-				if v, err := strconv.ParseUint(strings.TrimSpace(fields[pingCol]), 10, 8); err == nil {
-					player.Ping = uint8(v)
+				// The scoreboard column is plain milliseconds and routinely exceeds 255.
+				if v, err := strconv.ParseUint(strings.TrimSpace(fields[pingCol]), 10, 16); err == nil {
+					player.Ping = uint16(v)
 				}
 				fields[pingCol] = "%p"
 			}

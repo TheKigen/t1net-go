@@ -24,6 +24,8 @@ go get github.com/TheKigen/t1net-go
 
 `FullQuery` runs `GameInfoQuery` and `GameSpyQuery` concurrently and merges the results. The native query provides the base result with full-length strings and score entries. The GameSpy query supplements per-player Ping, PL, and Team values from its dedicated binary fields, and may include additional teams (such as observer teams) that have no score entries.
 
+`Player.Ping` is always in milliseconds, whichever query supplied it: the GameSpy byte (latency ÷ 4) is multiplied by 4, and the native scoreboard value is used as-is.
+
 The native query is expected to always succeed. Some ISPs block the GameSpy packet for being too short; when it fails, the native result is returned without supplemental data.
 
 ### Protocol differences
@@ -32,6 +34,7 @@ The native query is expected to always succeed. Some ISPs block the GameSpy pack
 |---|---------|-------------------|
 | Packet size | Small (may be blocked) | Larger (reliable) |
 | Player Ping/PL/Team | Binary fields (accurate) | Parsed from score entries (best-effort) |
+| Player Ping units | Byte of latency ÷ 4 (4 ms resolution, max 1020 ms) | Milliseconds text |
 | Strings | Pascal (max ~255 bytes, truncated) | Huffman (full length) |
 | Score format | Format string with `%n`, `%p`, `%l` placeholders | Format string with `%n`, `%p`, `%l` placeholders (reconstructed from score entries) |
 | Team list | Includes all teams (e.g. observers) | Only teams with score entries |
@@ -59,7 +62,7 @@ func main() {
     fmt.Printf("Map: %s | Mod: %s\n", result.Mission, result.Mod)
 
     for _, p := range result.Players {
-        fmt.Printf("  Player: %s (ping: %d)\n", p.Name, p.Ping)
+        fmt.Printf("  Player: %s (ping: %d ms)\n", p.Name, p.Ping)
     }
 }
 ```
