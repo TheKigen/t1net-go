@@ -21,6 +21,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: '1.27'
+          check-latest: true
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
@@ -41,6 +42,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
+          check-latest: true
       - name: Run Tests
         run: go test -race -v ./...
 
@@ -53,6 +55,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: '1.27'
+          check-latest: true
       - name: Run Tests with Coverage
         run: go test -race -v -coverprofile=coverage.out ./...
       - name: Upload Coverage
