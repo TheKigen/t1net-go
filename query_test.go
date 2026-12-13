@@ -137,7 +137,7 @@ func TestParseScoreEntries(t *testing.T) {
 			"11Player Name\toTeam\t\xa6Score\t\xcfPing\t\xefPL",   // player header (skipped)
 			"10PlayerOne\tBlood Eagle\t  5\t120\t0",                // player data
 			"10PlayerTwo\tDiamond Sword\t  3\t40\t0",               // player data
-			"10HighPing\tDiamond Sword\t  2\t300\t3",              // ping above 255 ms
+			"10HighPing\tDiamond Sword\t  2\t300\t3",              // player data
 		},
 	}
 
@@ -192,7 +192,6 @@ func TestParseScoreEntries(t *testing.T) {
 	if result.Players[1].PL != 0 {
 		t.Errorf("Players[1].PL: got %d, want 0", result.Players[1].PL)
 	}
-	// Pings above 255 ms must not overflow to 0.
 	if result.Players[2].Ping != 300 {
 		t.Errorf("Players[2].Ping: got %d, want 300", result.Players[2].Ping)
 	}
@@ -556,12 +555,12 @@ func buildGameSpyResponse(key uint16) []byte {
 		3, 'E', 'l', 'f', 0x0,
 		8, 'M', 'i', 'n', 'o', 't', 'a', 'u', 'r', 0x0,
 		4, 'U', 'b', 'e', 'r', 0x0,
-		0x1c, 0x1, 0x0, // Player 1: ping/4, PL, team
-		9, 'P', 'l', 'a', 'y', 'e', 'r', 'O', 'n', 'e', // Name
-		39, 'P', 'l', 'a', 'y', 'e', 'r', 'O', 'n', 'e', '\t', 'O', 'l', 'd', ' ', 'J', 'a', 't', 'e', 'n', ' ', 'O', 'u', 't', 'p', 'o', 's', 't', '\t', '1', '3', '4', '\t', 'i', 'd', 'l', 'e', ' ', ' ', ' ', // Score
-		0xa, 0x0, 0x0, // Player 2: ping/4, PL, team
-		9, 'P', 'l', 'a', 'y', 'e', 'r', 'T', 'w', 'o', // Name
-		34, 'P', 'l', 'a', 'y', 'e', 'r', 'T', 'w', 'o', '\t', 'K', 'e', 'l', 'd', 'r', 'i', 'n', ' ', 'T', 'o', 'w', 'n', '\t', '2', '\t', 'i', 'd', 'l', 'e', ' ', ' ', ' ', ' ', ' ', // Score
+		0x1c, 0x1, 0x0,
+		9, 'P', 'l', 'a', 'y', 'e', 'r', 'O', 'n', 'e',
+		39, 'P', 'l', 'a', 'y', 'e', 'r', 'O', 'n', 'e', '\t', 'O', 'l', 'd', ' ', 'J', 'a', 't', 'e', 'n', ' ', 'O', 'u', 't', 'p', 'o', 's', 't', '\t', '1', '3', '4', '\t', 'i', 'd', 'l', 'e', ' ', ' ', ' ',
+		0xa, 0x0, 0x0,
+		9, 'P', 'l', 'a', 'y', 'e', 'r', 'T', 'w', 'o',
+		34, 'P', 'l', 'a', 'y', 'e', 'r', 'T', 'w', 'o', '\t', 'K', 'e', 'l', 'd', 'r', 'i', 'n', ' ', 'T', 'o', 'w', 'n', '\t', '2', '\t', 'i', 'd', 'l', 'e', ' ', ' ', ' ', ' ', ' ',
 	}
 	binary.LittleEndian.PutUint16(sendBuffer[1:3], key)
 	return sendBuffer
@@ -632,7 +631,6 @@ func TestGameSpyQuery(t *testing.T) {
 	if result.Players[0].Name != "PlayerOne" {
 		t.Errorf("Players[0].Name: got %q, want %q", result.Players[0].Name, "PlayerOne")
 	}
-	// The GameSpy ping byte is latency/4; Player.Ping is in milliseconds.
 	if want := uint16(0x1c) * 4; result.Players[0].Ping != want {
 		t.Errorf("Players[0].Ping: got %d, want %d", result.Players[0].Ping, want)
 	}

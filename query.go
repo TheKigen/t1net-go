@@ -87,7 +87,7 @@ type Player struct {
 	Name  string
 	Team  uint8
 	Score string
-	Ping  uint16 // player latency as reported by the server, in milliseconds
+	Ping  uint16 // network latency as reported by the server
 	PL    uint8  // packet loss percentage
 }
 
@@ -156,7 +156,6 @@ func parseScoreEntries(result *GameResult) {
 				}
 			}
 			if pingCol >= 0 && pingCol < len(fields) {
-				// The scoreboard column is plain milliseconds and routinely exceeds 255.
 				if v, err := strconv.ParseUint(strings.TrimSpace(fields[pingCol]), 10, 16); err == nil {
 					player.Ping = uint16(v)
 				}
